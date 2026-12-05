@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handle} from '../src/index.mjs';
+const env={ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}};
+const req=(path,method='GET')=>new Request('https://test.example.com'+path,{method});
+const allow=async()=>({user:{role:'owner'}});
+const deny=async()=>({denial:new Response('Denied',{status:401})});
+test('public preview loads',async()=>assert.equal(await (await handle(req('/'),env,deny)).text(),'/index.html'));
+test('private route denies unauthorized requests',async()=>assert.equal((await handle(req('/admin1043130208'),env,deny)).status,401));
+test('private asset cannot be loaded directly',async()=>assert.equal((await handle(req('/panel.html'),env,allow)).status,404));
+test('private API denies unauthorized requests',async()=>assert.equal((await handle(req('/api/admin/stats'),env,deny)).status,401));
+test('authorized owner loads panel',async()=>assert.equal(await(await handle(req('/admin1043130208'),env,allow)).text(),'/panel.html'));
+test('no production writes',async()=>assert.equal((await handle(req('/api/admin/stats','POST'),env,allow)).status,405));
+test('API diagnostic does not disclose live data',async()=>assert.equal((await(await handle(req('/api/admin/stats'),env,allow)).json()).databaseConnected,false));
+test('missing auth configuration fails closed',async()=>assert.equal((await handle(req('/admin1043130208'),env)).status,401));

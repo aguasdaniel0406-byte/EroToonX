@@ -1,19 +1,13 @@
-name = "nightink-app"
-main = "src/index.js"
+name = "erotoonx-3-pruebas"
+main = "src/index.mjs"
 compatibility_date = "2026-08-21"
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/", "/comic/*", "/categorias", "/categorias/*", "/categoria/*", "/sitemap.xml", "/api/*", "/media/*"]
+run_worker_first = true
 
-
-[[d1_databases]]
-binding = "DB"
-database_name = "nightink-db"
-database_id = "7c0a582e-12ed-4cbb-addb-565f9206b9d4"
-
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "nightink-media"
+# Sin rutas ni recursos de producción. Configurar un dominio de prueba
+# separado y Cloudflare Access antes de conectar el entorno a Internet.
